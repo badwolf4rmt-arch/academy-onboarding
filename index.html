@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academy: Онбординг внештатных авторов</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f8f9fa;
+        }
+
+        .header {
+            background: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2c5aa0;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4rem 0;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .main-content {
+            padding: 3rem 0;
+        }
+
+        .module {
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 3rem;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            opacity: 0.6;
+            transition: all 0.3s ease;
+        }
+
+        .module.active {
+            opacity: 1;
+            border-left: 4px solid #667eea;
+        }
+
+        .module.completed {
+            opacity: 1;
+            border-left: 4px solid #28a745;
+        }
+
+        .module h2 {
+            color: #2c5aa0;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            height: 0;
+            padding-bottom: 56.25%;
+            margin-bottom: 2rem;
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .video-placeholder {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            text-align: center;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            display: inline-block;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .resources {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .resources h2 {
+            color: #2c5aa0;
+            margin-bottom: 1.5rem;
+        }
+
+        .resource-links {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .resource-link {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #333;
+            transition: all 0.3s ease;
+        }
+
+        .resource-link:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 2rem auto;
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 600px;
+            position: relative;
+        }
+
+        .close {
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e9ecef;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .question {
+            margin-bottom: 2rem;
+        }
+
+        .question h3 {
+            margin-bottom: 1rem;
+            color: #2c5aa0;
+        }
+
+        .option {
+            margin-bottom: 0.5rem;
+        }
+
+        .option label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 4px;
+            transition: background-color 0.2s ease;
+        }
+
+        .option label:hover {
+            background: #f8f9fa;
+        }
+
+        .option input {
+            margin-right: 0.75rem;
+        }
+
+        .progress-bar {
+            background: #e9ecef;
+            height: 8px;
+            border-radius: 4px;
+            margin: 2rem 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .completion-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            text-align: center;
+            display: none;
+            z-index: 1001;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .completion-popup h3 {
+            color: #28a745;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .hero p {
+                font-size: 1rem;
+            }
+            
+            .module {
+                padding: 1.5rem;
+            }
+            
+            .modal-content {
+                margin: 1rem;
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="logo">Академблок</div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1>Добро пожаловать в Academy</h1>
+            <p>Образовательная платформа для онбординга внештатных авторов. Изучите материалы, пройдите тесты и станьте частью нашей команды профессионалов.</p>
+        </div>
+    </section>
+
+    <div class="container">
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+    </div>
+
+    <main class="main-content">
+        <div class="container">
+            <!-- Модуль 1 -->
+            <div class="module active" id="module1">
+                <h2>Модуль 1: ТоВ: как мы говорим через текст</h2>
+                <div class="video-container">
+                    <div class="video-placeholder">
+                        <h3>Видео модуля 1</h3>
+                        <p>Здесь будет размещено видео о тоне голоса в текстах</p>
+                    </div>
+                </div>
+                <button class="btn" onclick="openTest(1)">Перейти к тесту</button>
+            </div>
+
+            <!-- Модуль 2 -->
+            <div class="module" id="module2">
+                <h2>Модуль 2: Структура и логика изложения</h2>
+                <div class="video-container">
+                    <div class="video-placeholder">
+                        <h3>Видео модуля 2</h3>
+                        <p>Здесь будет размещено видео о структуре текстов</p>
+                    </div>
+                </div>
+                <button class="btn" onclick="openTest(2)" disabled>Перейти к тесту</button>
+            </div>
+
+            <!-- Модуль 3 -->
+            <div class="module" id="module3">
+                <h2>Модуль 3: Предметы</h2>
+                <div class="video-container">
+                    <div class="video-placeholder">
+                        <h3>Видео модуля 3</h3>
+                        <p>Здесь будет размещено видео о предметном содержании</p>
+                    </div>
+                </div>
+                <button class="btn" onclick="openTest(3)" disabled>Перейти к тесту</button>
+            </div>
+
+            <!-- Полезные ресурсы -->
+            <div class="resources">
+                <h2>Полезные ресурсы</h2>
+                <div class="resource-links">
+                    <a href="#" class="resource-link" target="_blank">
+                        📄 Руководство по стилю текстов
+                    </a>
+                    <a href="#" class="resource-link" target="_blank">
+                        📋 Чек-лист для авторов
+                    </a>
+                    <a href="#" class="resource-link" target="_blank">
+                        💡 База знаний компании
+                    </a>
+                    <a href="#" class="resource-link" target="_blank">
+                        🎯 Примеры лучших работ
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Модальное окно для тестов -->
+    <div id="testModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeTest()">&times;</span>
+            <div id="testContent"></div>
+        </div>
+    </div>
+
+    <!-- Попап завершения -->
+    <div id="completionPopup" class="completion-popup">
+        <h3>🎉 Поздравляем!</h3>
+        <p>Благодарим за прохождение обучения. Мы вернемся с обратной связью в течение 3 дней.</p>
+        <button class="btn" onclick="closeCompletionPopup()">Закрыть</button>
+    </div>
+
+    <script>
+        // Глобальные переменные
+        let currentModule = 0;
+        let completedModules = 0;
+        let userData = {};
+        let testResults = {};
+        let startTime = Date.now();
+
+        // Данные тестов
+        const tests = {
+            1: {
+                title: "Тест к модулю 1: ТоВ: как мы говорим через текст",
+                questions: [
+                    {
+                        type: "multiple",
+                        question: "Какие элементы формируют тон голоса в тексте?",
+                        options: [
+                            "Выбор слов и терминология",
+                            "Длина предложений",
+                            "Использование эмодзи",
+                            "Структура абзацев",
+                            "Пунктуация и знаки препинания"
+                        ],
+                        correct: [0, 1, 4]
+                    },
+                    {
+                        type: "single",
+                        question: "Что важнее всего при адаптации тона для разной аудитории?",
+                        options: [
+                            "Использование сложных терминов",
+                            "Понимание потребностей и ожиданий читателей",
+                            "Максимальное упрощение языка",
+                            "Копирование стиля конкурентов"
+                        ],
+                        correct: 1
+                    },
+                    {
+                        type: "open",
+                        question: "Приведите пример, как один и тот же факт можно подать в формальном и неформальном тоне:",
+                        correct: "" // Открытый вопрос
+                    }
+                ]
+            },
+            2: {
+                title: "Тест к модулю 2: Структура и логика изложения",
+                questions: [
+                    {
+                        type: "single",
+                        question: "Какой принцип структурирования текста наиболее эффективен?",
+                        options: [
+                            "От общего к частному",
+                            "От частного к общему", 
+                            "Хронологический порядок",
+                            "Зависит от цели и аудитории"
+                        ],
+                        correct: 3
+                    },
+                    {
+                        type: "multiple",
+                        question: "Какие элементы помогают читателю ориентироваться в тексте?",
+                        options: [
+                            "Заголовки и подзаголовки",
+                            "Списки и маркеры",
+                            "Выделение ключевых слов",
+                            "Длинные абзацы",
+                            "Логические связки между абзацами"
+                        ],
+                        correct: [0, 1, 2, 4]
+                    },
+                    {
+                        type: "open",
+                        question: "Опишите идеальную структуру статьи объемом 1500 слов:",
+                        correct: ""
+                    }
+                ]
+            },
+            3: {
+                title: "Тест к модулю 3: Предметы",
+                questions: [
+                    {
+                        type: "single",
+                        question: "Какой принцип лежит в основе создания учебных материалов?",
+                        options: [
+                            "Максимальное упрощение контента для быстрого усвоения",
+                            "Получение готовых знаний с помощью учебников и лекций учителя",
+                            "Обучение через действие и решение практических задач",
+                            "Акцент на развлекательные элементы для вовлечения",
+                            "Основной упор на запоминание фактов и воспроизведение изученного материала",
+                            "Использование сложных терминов для академичности",
+                            "Создание материалов исключительно для автоматизированной проверки",
+                            "Работа в группах и обсуждение учениками изучаемых тем между собой"
+                        ],
+                        correct: 2
+                    },
+                    {
+                        type: "single",
+                        question: "Вы создаёте задание по физике про давление и хотите добавить иллюстрацию. Какой принцип будет определяющим при её выборе?",
+                        options: [
+                            "Иллюстрация должна точно соответствовать научным данным и быть методически выверенной",
+                            "Иллюстрация должна упрощать восприятие материала и быть полезной для понимания темы",
+                            "Картинка должна соответствовать возрастным особенностям и интересам учеников",
+                            "Изображение должно наглядно демонстрировать все формулы и расчёты по теме",
+                            "Иллюстрация должна содержать подробные подписи и пояснения к каждому элементу",
+                            "Иллюстрация должна показывать практическое применение физических законов в жизни"
+                        ],
+                        correct: 1
+                    },
+                    {
+                        type: "open",
+                        question: "Ваш коллега использует нейросеть для создания задания по литературе и просто копирует результат без изменений. Почему это проблема?",
+                        correct: ""
+                    }
+                ]
+            }
+        };
+
+        // Функции управления тестами
+        function openTest(moduleNumber) {
+            currentModule = moduleNumber;
+            
+            // Показать форму с данными пользователя, если они не введены
+            if (!userData.name) {
+                showUserForm(moduleNumber);
+            } else {
+                showTest(moduleNumber);
+            }
+        }
+
+        function showUserForm(moduleNumber) {
+            const modal = document.getElementById('testModal');
+            const content = document.getElementById('testContent');
+            
+            content.innerHTML = `
+                <h2>Данные для связи</h2>
+                <p>Пожалуйста, укажите ваши данные перед началом тестирования:</p>
+                
+                <form id="userForm" onsubmit="saveUserData(event, ${moduleNumber})">
+                    <div class="form-group">
+                        <label for="userName">Имя и фамилия *</label>
+                        <input type="text" id="userName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="userEmail">Электронная почта *</label>
+                        <input type="email" id="userEmail" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="userPhone">Номер телефона (опционально)</label>
+                        <input type="tel" id="userPhone">
+                    </div>
+                    
+                    <button type="submit" class="btn">Перейти к тесту</button>
+                </form>
+            `;
+            
+            modal.style.display = 'block';
+        }
+
+        function saveUserData(event, moduleNumber) {
+            event.preventDefault();
+            
+            userData = {
+                name: document.getElementById('userName').value,
+                email: document.getElementById('userEmail').value,
+                phone: document.getElementById('userPhone').value || 'Не указан'
+            };
+            
+            showTest(moduleNumber);
+        }
+
+        function showTest(moduleNumber) {
+            const modal = document.getElementById('testModal');
+            const content = document.getElementById('testContent');
+            const test = tests[moduleNumber];
+            
+            let html = `<h2>${test.title}</h2><form id="testForm" onsubmit="submitTest(event, ${moduleNumber})">`;
+            
+            test.questions.forEach((question, index) => {
+                html += `<div class="question">
+                    <h3>Вопрос ${index + 1}. ${question.question}</h3>`;
+                
+                if (question.type === 'single') {
+                    question.options.forEach((option, optIndex) => {
+                        html += `
+                            <div class="option">
+                                <label>
+                                    <input type="radio" name="q${index}" value="${optIndex}">
+                                    ${option}
+                                </label>
+                            </div>`;
+                    });
+                } else if (question.type === 'multiple') {
+                    question.options.forEach((option, optIndex) => {
+                        html += `
+                            <div class="option">
+                                <label>
+                                    <input type="checkbox" name="q${index}" value="${optIndex}">
+                                    ${option}
+                                </label>
+                            </div>`;
+                    });
+                } else if (question.type === 'open') {
+                    html += `
+                        <div class="form-group">
+                            <textarea name="q${index}" rows="4" placeholder="Введите ваш ответ..." required></textarea>
+                        </div>`;
+                }
+                
+                html += '</div>';
+            });
+            
+            html += '<button type="submit" class="btn">Отправить тест</button></form>';
+            
+            content.innerHTML = html;
+            modal.style.display = 'block';
+        }
+
+        function submitTest(event, moduleNumber) {
+            event.preventDefault();
+            
+            const form = event.target;
+            const formData = new FormData(form);
+            const test = tests[moduleNumber];
+            let score = 0;
+            let answers = [];
+            
+            test.questions.forEach((question, index) => {
+                if (question.type === 'single') {
+                    const answer = formData.get(`q${index}`);
+                    answers.push(answer);
+                    if (parseInt(answer) === question.correct) {
+                        score++;
+                    }
+                } else if (question.type === 'multiple') {
+                    const selectedAnswers = formData.getAll(`q${index}`).map(a => parseInt(a));
+                    answers.push(selectedAnswers);
+                    
+                    // Проверяем, что выбраны все правильные ответы и нет лишних
+                    const correct = question.correct.sort();
+                    const selected = selectedAnswers.sort();
+                    if (JSON.stringify(correct) === JSON.stringify(selected)) {
+                        score++;
+                    }
+                } else if (question.type === 'open') {
+                    const answer = formData.get(`q${index}`);
+                    answers.push(answer);
+                    // Открытые вопросы засчитываются как правильные, если есть ответ
+                    if (answer && answer.trim().length > 10) {
+                        score++;
+                    }
+                }
+            });
+            
+            // Сохраняем результат
+            testResults[moduleNumber] = {
+                score: score,
+                total: test.questions.length,
+                answers: answers
+            };
+            
+            // Отмечаем модуль как завершенный
+            completeModule(moduleNumber);
+            
+            // Закрываем модальное окно
+            closeTest();
+            
+            // Отправляем данные
+            sendResults();
+            
+            // Проверяем, все ли модули завершены
+            if (completedModules === 3) {
+                showCompletionPopup();
+            }
+        }
+
+        function completeModule(moduleNumber) {
+            const module = document.getElementById(`module${moduleNumber}`);
+            module.classList.add('completed');
+            module.classList.remove('active');
+            
+            completedModules++;
+            
+            // Активируем следующий модуль
+            if (moduleNumber < 3) {
+                const nextModule = document.getElementById(`module${moduleNumber + 1}`);
+                nextModule.classList.add('active');
+                nextModule.querySelector('button').disabled = false;
+            }
+            
+            // Обновляем прогресс-бар
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const progress = (completedModules / 3) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function closeTest() {
+            document.getElementById('testModal').style.display = 'none';
+        }
+
+        function showCompletionPopup() {
+            document.getElementById('completionPopup').style.display = 'block';
+        }
+
+        function closeCompletionPopup() {
+            document.getElementById('completionPopup').style.display = 'none';
+        }
+
+        // Функция отправки результатов
+        function sendResults() {
+            const endTime = Date.now();
+            const totalTime = Math.round((endTime - startTime) / 1000 / 60); // в минутах
+            
+            const results = {
+                candidate: userData,
+                testResults: testResults,
+                completionTime: new Date().toLocaleString('ru-RU'),
+                totalTimeMinutes: totalTime,
+                timestamp: Date.now()
+            };
+            
+            // Здесь можно интегрировать с Google Forms, отправкой на email или сохранением в базу данных
+            console.log('Результаты тестирования:', results);
+            
+            // Пример интеграции с FormSubmit (замените на ваш URL)
+            /*
+            fetch('https://formsubmit.co/your-email@example.com', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(results)
+            }).catch(error => console.error('Ошибка отправки:', error));
+            */
+        }
+
+        // Закрытие модального окна при клике вне его
+        window.onclick = function(event) {
+            const modal = document.getElementById('testModal');
+            if (event.target === modal) {
+                closeTest();
+            }
+        }
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            updateProgress();
+        });
+    </script>
+</body>
+</html>
